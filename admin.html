@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dus Minute Staff &amp; Admin Portal — Ahad Euphoria</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand-name" aria-label="Dus Minute Home"><img src="logo.png" alt="STAR Dusminute" class="brand-logo" /></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About &amp; FAQ</a>
+        <a href="contact.html">Contact</a>
+        <a href="admin.html" class="active">Staff Portal</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle Dark Mode">
+          <span id="themeIcon">&#9790;</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container portal-main">
+    <!-- PIN Gate -->
+    <section id="pinGate" class="card portal-pin-card">
+      <span class="eyebrow">Ahad Euphoria Staff Access</span>
+      <h2>Dus Minute Staff Portal</h2>
+      <p class="small muted-text">Enter your 6-digit Staff PIN (or 8-digit Owner Master PIN) to manage orders, inventory, and Ahad Euphoria resident requests.</p>
+      <form id="portalPinForm" class="form-stack portal-pin-form">
+        <input type="password" id="portalPinInput" inputmode="numeric" pattern="\d{6}|\d{8}" minlength="6" maxlength="8" placeholder="Enter 6-digit PIN" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary full-width">Unlock Staff Portal</button>
+        <p id="portalPinError" class="feedback-text error-text"></p>
+      </form>
+      <div style="margin-top:0.75rem;text-align:center;">
+        <button type="button" id="toggleRecoveryBtn" class="small muted-text" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Reset Staff PIN with Owner Master PIN</button>
+      </div>
+      <form id="recoveryPinForm" class="form-stack portal-pin-form hidden" style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border-color, rgba(255,255,255,0.12));">
+        <input type="password" id="recoveryMasterInput" inputmode="numeric" pattern="\d{8}" minlength="8" maxlength="8" placeholder="Enter 8-digit Owner Master PIN *" autocomplete="off" required />
+        <button type="submit" class="btn btn-secondary full-width">Reset Staff PIN to Default</button>
+        <p id="recoveryFeedback" class="feedback-text"></p>
+      </form>
+    </section>
+
+    <!-- Full Admin Dashboard -->
+    <section id="portalDashboard" class="hidden">
+      <div class="portal-header">
+        <div>
+          <span class="eyebrow">Ahad Euphoria Operations &amp; Inventory</span>
+          <h1>Dus Minute Staff &amp; Admin Portal</h1>
+          <p class="muted-text small">Manage live customer orders across Wings 1–12, send WhatsApp updates, update stock, and view resident ratings &amp; requests.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-xs" id="portalLockBtn">Lock Portal</button>
+      </div>
+
+      <!-- Balanced 3-Column Top Row -->
+      <div class="portal-top-grid">
+        <!-- Live Customer Orders -->
+        <div class="card portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Live Customer Orders (<span id="activeOrdersCount">0</span> active)</h2>
+              <p class="small muted-text">Update order stage and notify Ahad Euphoria residents on WhatsApp.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="clearDeliveredBtn">Clear Delivered</button>
+          </div>
+          <div id="portalOrdersList" class="portal-scroll-list"></div>
+        </div>
+
+        <!-- Custom Resident Requests & Ratings Feed -->
+        <div class="card portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Ahad Euphoria Requests &amp; Reviews</h2>
+              <p class="small muted-text">Resident item requests &amp; order ratings.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="clearRequestsBtn">Clear Requests</button>
+          </div>
+          <div id="portalRequestsList" class="portal-scroll-list"></div>
+        </div>
+
+        <!-- Admin Settings (Owner Master PIN Protected) -->
+        <div class="card portal-panel" id="adminSettingsPanel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Owner Admin Settings</h2>
+              <p class="small muted-text" id="adminSettingsDesc">Owner Master PIN required to change the 6-digit Staff PIN.</p>
+            </div>
+            <span class="cat-pill" id="portalRoleBadge">Staff Mode</span>
+          </div>
+          <form id="changePinForm" class="form-stack">
+            <input type="password" id="ownerMasterAuthInput" inputmode="numeric" pattern="\d{8}" minlength="8" maxlength="8" placeholder="8-digit Owner Master PIN *" autocomplete="off" required />
+            <input type="password" id="newPinInput" inputmode="numeric" pattern="\d{6}" minlength="6" maxlength="6" placeholder="New 6-digit Staff PIN *" autocomplete="off" required />
+            <button type="submit" class="btn btn-secondary full-width">Authorize &amp; Update Staff PIN</button>
+            <p id="pinChangeFeedback" class="feedback-text"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Staff Order History Section -->
+      <div class="card portal-panel portal-catalog-panel" style="margin-top:1.25rem;">
+        <div class="portal-panel-head">
+          <div>
+            <h2>Order History (<span id="portalHistoryCount">0</span> orders &bull; <span id="portalAvgRating">No ratings yet</span>)</h2>
+            <p class="small muted-text">Complete history of all Ahad Euphoria orders with customer ratings &amp; feedback. Clearing delivered active orders does not remove items from history.</p>
+          </div>
+          <input type="search" id="portalHistorySearch" class="portal-search-input" placeholder="Search order ID, flat, name, rated..." aria-label="Search order history" />
+        </div>
+        <div id="portalOrderHistoryList" class="portal-scroll-list" style="max-height:360px;"></div>
+      </div>
+
+      <!-- Bottom Section: Add/Edit Product + Multi-Column Product Catalog Manager -->
+      <div class="card portal-panel portal-catalog-panel" style="margin-top:1.25rem;">
+        <div class="portal-panel-head">
+          <div>
+            <h2 id="productFormHeading">Add New Product</h2>
+            <p class="small muted-text">Add a new item or select Edit on any product below to update pricing or stock.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs hidden" id="cancelEditBtn">Cancel Edit</button>
+        </div>
+
+        <form id="portalProductForm" class="form-stack portal-product-form">
+          <input type="hidden" id="editProductId" />
+          <div class="two-col">
+            <div>
+              <label for="pName">Product Name *</label>
+              <input type="text" id="pName" placeholder="e.g., Amul Taaza Milk" required />
+            </div>
+            <div>
+              <label for="pUnit">Pack Size / Unit *</label>
+              <input type="text" id="pUnit" placeholder="e.g., 500 ml Pouch" required />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label for="pCat">Category</label>
+              <select id="pCat">
+                <option value="dairy-bakery">Dairy &amp; Bakery</option>
+                <option value="fruits-veg">Fruits &amp; Vegetables</option>
+                <option value="staples">Atta, Rice &amp; Dal</option>
+                <option value="oils-masalas">Oils, Ghee &amp; Spices</option>
+                <option value="snacks-biscuits">Snacks &amp; Biscuits</option>
+                <option value="chocolates-sweets">Chocolates &amp; Sweets</option>
+                <option value="beverages">Beverages &amp; Juices</option>
+                <option value="instant-food">Breakfast &amp; Instant Food</option>
+                <option value="ice-cream">Ice Cream &amp; Frozen</option>
+                <option value="personal-care">Personal &amp; Baby Care</option>
+                <option value="home-care">Home &amp; Cleaning</option>
+                <option value="kitchen-stationery">Kitchen &amp; Stationery</option>
+              </select>
+            </div>
+            <div>
+              <label for="pImage">Image URL (Optional)</label>
+              <input type="url" id="pImage" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label for="pPrice">Selling Price (&#8377;) *</label>
+              <input type="number" id="pPrice" min="1" placeholder="e.g., 28" required />
+            </div>
+            <div>
+              <label for="pMrp">MRP (&#8377;) *</label>
+              <input type="number" id="pMrp" min="1" placeholder="e.g., 30" required />
+            </div>
+          </div>
+
+          <div>
+            <label for="pDesc">Short Description *</label>
+            <input type="text" id="pDesc" placeholder="Brief note on freshness or pack details" required />
+          </div>
+
+          <div class="portal-form-actions">
+            <label class="checkbox-row">
+              <input type="checkbox" id="pInStock" checked />
+              <span>Available In Stock</span>
+            </label>
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">Add Product to Store</button>
+          </div>
+        </form>
+
+        <div class="portal-catalog-divider">
+          <div class="portal-panel-head" style="flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <h3>Manage Existing Products (<span id="portalCatalogFilteredCount">0</span> of <span id="portalCatalogCount">0</span>)</h3>
+              <p class="small muted-text">Filter by category or stock status, toggle availability, edit details, or remove items.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <select id="portalCategoryFilter" class="portal-search-input" style="min-width:190px;" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="dairy-bakery">Dairy &amp; Bakery</option>
+                <option value="fruits-veg">Fruits &amp; Vegetables</option>
+                <option value="staples">Atta, Rice &amp; Dal</option>
+                <option value="oils-masalas">Oils, Ghee &amp; Spices</option>
+                <option value="snacks-biscuits">Snacks &amp; Biscuits</option>
+                <option value="chocolates-sweets">Chocolates &amp; Sweets</option>
+                <option value="beverages">Beverages &amp; Juices</option>
+                <option value="instant-food">Breakfast &amp; Instant Food</option>
+                <option value="ice-cream">Ice Cream &amp; Frozen</option>
+                <option value="personal-care">Personal &amp; Baby Care</option>
+                <option value="home-care">Home &amp; Cleaning</option>
+                <option value="kitchen-stationery">Kitchen &amp; Stationery</option>
+              </select>
+              <select id="portalStockFilter" class="portal-search-input" style="min-width:140px;" aria-label="Filter by stock status">
+                <option value="all">All Stock</option>
+                <option value="in">In Stock</option>
+                <option value="out">Out of Stock</option>
+              </select>
+              <input type="search" id="portalCatalogSearch" class="portal-search-input" placeholder="Search name, brand, code..." aria-label="Filter products" />
+              <button type="button" class="btn btn-outline btn-xs" id="resetCatalogFiltersBtn">Reset</button>
+            </div>
+          </div>
+          <div id="portalCatalogList" class="portal-catalog-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="products.js"></script>
+  <script>
+    const PORTAL_STATUSES = ["New", "Packed", "Out for Delivery", "Delivered"];
+    const PORTAL_CATS = {
+      "dairy-bakery": "Dairy & Bakery",
+      "fruits-veg": "Fruits & Vegetables",
+      "staples": "Atta, Rice & Dal",
+      "oils-masalas": "Oils, Ghee & Spices",
+      "snacks-biscuits": "Snacks & Biscuits",
+      "chocolates-sweets": "Chocolates & Sweets",
+      "beverages": "Beverages & Juices",
+      "instant-food": "Breakfast & Instant Food",
+      "ice-cream": "Ice Cream & Frozen",
+      "personal-care": "Personal & Baby Care",
+      "home-care": "Home & Cleaning",
+      "kitchen-stationery": "Kitchen & Stationery"
+    };
+    const PORTAL_CATALOG_VERSION = "dusminu-9078-2026-12-08-12cats";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStarsText(rating) {
+      const r = Math.max(0, Math.min(5, Number(rating) || 0));
+      return "★".repeat(r) + "☆".repeat(5 - r);
+    }
+
+    function renderStaffRatingBadge(order) {
+      const r = Number(order.rating || 0);
+      if (r < 1 || r > 5) return "";
+      const note = order.feedbackComment
+        ? `<div class="small" style="margin-top:0.2rem;">&ldquo;${escapeHtml(order.feedbackComment)}&rdquo;</div>`
+        : "";
+      const when = order.ratedAt
+        ? `<div class="small muted-text" style="font-size:0.74rem;margin-top:0.1rem;">Rated ${escapeHtml(order.ratedAt)}</div>`
+        : "";
+      return `
+        <div style="margin-top:0.45rem;padding:0.45rem 0.6rem;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);">
+          <div>
+            <span style="color:#f59e0b;font-size:0.95rem;letter-spacing:1px;">${renderStarsText(r)}</span>
+            <strong class="small" style="margin-left:0.35rem;">Customer Rating: ${r}/5</strong>
+          </div>
+          ${note}
+          ${when}
+        </div>
+      `;
+    }
+
+    function formatSummaryForDisplay(summaryText) {
+      if (!summaryText) return "";
+      return String(summaryText)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((entry) => entry.replace(/\s+x(\d+)$/i, "   x$1"))
+        .join("<br />");
+    }
+
+    function formatSummaryForWhatsApp(summaryText) {
+      if (!summaryText) return "";
+      return String(summaryText)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((entry) => `• ${entry.replace(/\s+x(\d+)$/i, "   x$1")}`)
+        .join("\n");
+    }
+
+    const savedTheme = localStorage.getItem("dusMinuteTheme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeIcon").innerHTML = savedTheme === "dark" ? "&#9728;" : "&#9790;";
+    document.getElementById("themeLabel").textContent = savedTheme === "dark" ? "Light" : "Dark";
+
+    document.getElementById("themeToggle")?.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("dusMinuteTheme", next);
+      document.getElementById("themeIcon").innerHTML = next === "dark" ? "&#9728;" : "&#9790;";
+      document.getElementById("themeLabel").textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("menuToggle")?.addEventListener("click", () => {
+      document.getElementById("navLinks")?.classList.toggle("open");
+    });
+
+    const pinGate = document.getElementById("pinGate");
+    const dashboard = document.getElementById("portalDashboard");
+
+    const DEFAULT_STAFF_PIN = "081226";
+    const OWNER_MASTER_PIN = "08122026";
+
+    // Migrate legacy 4-digit or previous default stored PINs to 081226
+    const storedPin = localStorage.getItem("dusMinuteStaffPin");
+    if (storedPin && (!/^\d{6}$/.test(storedPin) || storedPin === "123456")) {
+      localStorage.setItem("dusMinuteStaffPin", DEFAULT_STAFF_PIN);
+    }
+
+    function applyPortalRoleUI() {
+      const role = sessionStorage.getItem("dusMinutePortalRole") || "staff";
+      const badge = document.getElementById("portalRoleBadge");
+      const masterInput = document.getElementById("ownerMasterAuthInput");
+      const desc = document.getElementById("adminSettingsDesc");
+      if (role === "owner") {
+        if (badge) badge.textContent = "Owner Mode";
+        if (masterInput) {
+          masterInput.classList.add("hidden");
+          masterInput.required = false;
+        }
+        if (desc) desc.textContent = "Logged in as Owner. You can update the 6-digit Staff PIN below.";
+      } else {
+        if (badge) badge.textContent = "Staff Mode";
+        if (masterInput) {
+          masterInput.classList.remove("hidden");
+          masterInput.required = true;
+        }
+        if (desc) desc.textContent = "Owner Master PIN required to change the 6-digit Staff PIN.";
+      }
+    }
+
+    function showDashboard() {
+      pinGate.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      applyPortalRoleUI();
+      renderPortalOrders();
+      renderPortalOrderHistory();
+      renderPortalRequests();
+      renderPortalCatalog();
+    }
+
+    if (sessionStorage.getItem("dusMinutePortalAuth") === "1") showDashboard();
+
+    document.getElementById("portalPinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("portalPinInput").value.trim();
+      const errorEl = document.getElementById("portalPinError");
+      if (!/^(\d{6}|\d{8})$/.test(pin)) {
+        errorEl.textContent = "Please enter a valid 6-digit Staff PIN or 8-digit Owner PIN.";
+        return;
+      }
+      const expectedStaff = localStorage.getItem("dusMinuteStaffPin") || DEFAULT_STAFF_PIN;
+      if (pin === OWNER_MASTER_PIN) {
+        errorEl.textContent = "";
+        sessionStorage.setItem("dusMinutePortalAuth", "1");
+        sessionStorage.setItem("dusMinutePortalRole", "owner");
+        e.target.reset();
+        showDashboard();
+      } else if (pin === expectedStaff) {
+        errorEl.textContent = "";
+        sessionStorage.setItem("dusMinutePortalAuth", "1");
+        sessionStorage.setItem("dusMinutePortalRole", "staff");
+        e.target.reset();
+        showDashboard();
+      } else {
+        errorEl.textContent = "Incorrect PIN. Please try again.";
+      }
+    });
+
+    document.getElementById("toggleRecoveryBtn")?.addEventListener("click", () => {
+      document.getElementById("recoveryPinForm")?.classList.toggle("hidden");
+      document.getElementById("recoveryFeedback").textContent = "";
+    });
+
+    document.getElementById("recoveryPinForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const masterVal = document.getElementById("recoveryMasterInput").value.trim();
+      const feedbackEl = document.getElementById("recoveryFeedback");
+      if (masterVal === OWNER_MASTER_PIN) {
+        localStorage.setItem("dusMinuteStaffPin", DEFAULT_STAFF_PIN);
+        feedbackEl.classList.remove("error-text");
+        feedbackEl.textContent = "Staff PIN has been reset to default. You can now sign in.";
+        e.target.reset();
+      } else {
+        feedbackEl.classList.add("error-text");
+        feedbackEl.textContent = "Invalid 8-digit Owner Master PIN.";
+      }
+    });
+
+    document.getElementById("portalLockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("dusMinutePortalAuth");
+      sessionStorage.removeItem("dusMinutePortalRole");
+      dashboard.classList.add("hidden");
+      pinGate.classList.remove("hidden");
+    });
+
+    document.getElementById("changePinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = sessionStorage.getItem("dusMinutePortalRole") || "staff";
+      const masterVal = document.getElementById("ownerMasterAuthInput").value.trim();
+      const nextPin = document.getElementById("newPinInput").value.trim();
+      const feedbackEl = document.getElementById("pinChangeFeedback");
+
+      if (role !== "owner" && masterVal !== OWNER_MASTER_PIN) {
+        feedbackEl.classList.add("error-text");
+        feedbackEl.textContent = "Authorization failed: Invalid 8-digit Owner Master PIN.";
+        return;
+      }
+      if (!/^\d{6}$/.test(nextPin)) {
+        feedbackEl.classList.add("error-text");
+        feedbackEl.textContent = "New Staff PIN must be exactly 6 numeric digits.";
+        return;
+      }
+      localStorage.setItem("dusMinuteStaffPin", nextPin);
+      feedbackEl.classList.remove("error-text");
+      feedbackEl.textContent = "6-digit Staff PIN updated successfully!";
+      e.target.reset();
+    });
+
+    function getOrders() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("dusMinuteOrders") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getOrderHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("dusMinuteOrderHistory") || "[]");
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        const active = getOrders();
+        if (active.length > 0) {
+          localStorage.setItem("dusMinuteOrderHistory", JSON.stringify(active));
+          return active;
+        }
+        return [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOrderHistory(list) {
+      localStorage.setItem("dusMinuteOrderHistory", JSON.stringify(list.slice(0, 100)));
+    }
+
+    function getRequests() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("dusMinuteRequests") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getCatalog() {
+      const base = typeof PRODUCTS !== "undefined" ? PRODUCTS.map((p) => ({ ...p, inStock: p.inStock !== false })) : [];
+      const savedVersion = localStorage.getItem("dusMinuteCatalogVersion");
+      if (savedVersion !== PORTAL_CATALOG_VERSION && base.length > 0) {
+        localStorage.setItem("dusMinuteCatalogVersion", PORTAL_CATALOG_VERSION);
+        localStorage.setItem("dusMinuteCatalog", JSON.stringify(base));
+        return base;
+      }
+      const saved = JSON.parse(localStorage.getItem("dusMinuteCatalog") || "null");
+      if (Array.isArray(saved) && saved.length) return saved;
+      localStorage.setItem("dusMinuteCatalog", JSON.stringify(base));
+      return base;
+    }
+
+    function getStatusStepText(status, mode) {
+      if (status === "Packed") return "Order packed and ready at Club House Ground Floor, Ahad Euphoria.";
+      if (status === "Out for Delivery") {
+        return mode === "Store Pickup"
+          ? "Ready for pickup at Club House Ground Floor."
+          : "On the way to your wing & flat at Ahad Euphoria!";
+      }
+      if (status === "Delivered") {
+        return mode === "Store Pickup" ? "Picked up." : "Delivered to your flat at Ahad Euphoria.";
+      }
+      return "Order received by Dus Minute staff.";
+    }
+
+    window.updatePortalOrderStatus = function (orderId, nextStatus) {
+      const updatedTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const updatedOrders = getOrders().map((o) =>
+        o.id === orderId ? { ...o, status: nextStatus, updatedAt: updatedTime } : o
+      );
+      localStorage.setItem("dusMinuteOrders", JSON.stringify(updatedOrders));
+
+      const targetFromActive = updatedOrders.find((o) => o.id === orderId);
+      const history = getOrderHistory();
+      const hasInHistory = history.some((o) => o.id === orderId);
+      const nextHistory = hasInHistory
+        ? history.map((o) => (o.id === orderId ? { ...o, status: nextStatus, updatedAt: updatedTime } : o))
+        : targetFromActive
+          ? [{ ...targetFromActive, status: nextStatus, updatedAt: updatedTime }, ...history]
+          : history;
+      saveOrderHistory(nextHistory);
+      window.dispatchEvent(new Event("dusMinuteOrdersUpdated"));
+
+      renderPortalOrders();
+      renderPortalOrderHistory();
+      renderPortalRequests();
+    };
+
+    window.sendPortalWhatsApp = function (orderId) {
+      const order =
+        getOrders().find((o) => o.id === orderId) ||
+        getOrderHistory().find((o) => o.id === orderId);
+      if (!order) return;
+      const st = order.status || "New";
+      const stepMsg = getStatusStepText(st, order.mode);
+      const closingNote =
+        st === "Delivered"
+          ? "\n\nThank you for shopping with Dus Minute! We look forward to serving you again."
+          : "";
+      const formattedItems = formatSummaryForWhatsApp(order.summary);
+      const text =
+        `Hi *${order.customerName || "Resident"}*, update on your *Dus Minute* (Ahad Euphoria) order:\n\n` +
+        `*Order:* ${order.id} (${order.flat})\n` +
+        `*Status:* ${st} — ${stepMsg}\n` +
+        `*Items:*\n${formattedItems}\n\n` +
+        `*Total:* ₹${order.total} (${order.payment || "UPI/Cash"})` +
+        closingNote;
+      const digits = (order.customerPhone || "").replace(/\D/g, "");
+      const phone = digits.length === 10 ? `91${digits}` : digits;
+      window.open(
+        phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`,
+        "_blank",
+        "noopener"
+      );
+    };
+
+    document.getElementById("clearDeliveredBtn").addEventListener("click", () => {
+      const currentOrders = getOrders();
+      const deliveredOrders = currentOrders.filter((o) => o.status === "Delivered");
+      const history = getOrderHistory();
+      const mergedHistory = [...history];
+      deliveredOrders.forEach((d) => {
+        if (!mergedHistory.some((h) => h.id === d.id)) {
+          mergedHistory.unshift(d);
+        }
+      });
+      saveOrderHistory(mergedHistory);
+
+      const remaining = currentOrders.filter((o) => o.status !== "Delivered");
+      localStorage.setItem("dusMinuteOrders", JSON.stringify(remaining));
+      window.dispatchEvent(new Event("dusMinuteOrdersUpdated"));
+      renderPortalOrders();
+      renderPortalOrderHistory();
+    });
+
+    function renderPortalOrders() {
+      const orders = getOrders();
+      const activeCount = orders.filter((o) => o.status !== "Delivered").length;
+      document.getElementById("activeOrdersCount").textContent = activeCount;
+      const box = document.getElementById("portalOrdersList");
+
+      if (!orders.length) {
+        box.innerHTML = `<div class="portal-empty-box"><p class="muted-text small">No active customer orders right now. Past orders remain in Order History below.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = orders
+        .map((o) => {
+          const st = o.status || "New";
+          const payLabel = o.payment ? o.payment : "UPI/Cash";
+          const phoneLabel = o.customerPhone ? ` &bull; ${o.customerPhone}` : "";
+          return `
+            <div class="order-pill">
+              <div class="portal-row-top">
+                <strong>${o.id} &bull; ${o.flat} (${o.customerName || "Resident"})</strong>
+                <select class="admin-select" onchange="updatePortalOrderStatus('${o.id}', this.value)">
+                  ${PORTAL_STATUSES.map((s) => `<option value="${s}" ${s === st ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="small muted-text">${o.date} &bull; ${o.mode} &bull; ${payLabel}${phoneLabel}</div>
+              <div class="portal-order-items" style="line-height:1.45;">${formatSummaryForDisplay(o.summary)}<br /><strong>Total: &#8377;${o.total}</strong></div>
+              ${renderStaffRatingBadge(o)}
+              <div class="portal-order-foot">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="sendPortalWhatsApp('${o.id}')">Notify on WhatsApp</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("portalHistorySearch")?.addEventListener("input", () => {
+      renderPortalOrderHistory();
+    });
+
+    function renderPortalOrderHistory() {
+      const query = (document.getElementById("portalHistorySearch")?.value || "").trim().toLowerCase();
+      const allHistory = getOrderHistory();
+      document.getElementById("portalHistoryCount").textContent = allHistory.length;
+
+      const ratedOrders = allHistory.filter((o) => Number(o.rating || 0) >= 1);
+      const avgEl = document.getElementById("portalAvgRating");
+      if (avgEl) {
+        if (ratedOrders.length > 0) {
+          const avg = (ratedOrders.reduce((acc, o) => acc + Number(o.rating), 0) / ratedOrders.length).toFixed(1);
+          avgEl.textContent = `★ ${avg}/5 (${ratedOrders.length} rated)`;
+        } else {
+          avgEl.textContent = "No ratings yet";
+        }
+      }
+
+      const items = query
+        ? allHistory.filter((o) => {
+            const isRatedMatch = query === "rated" && Number(o.rating || 0) >= 1;
+            return (
+              isRatedMatch ||
+              (o.id || "").toLowerCase().includes(query) ||
+              (o.flat || "").toLowerCase().includes(query) ||
+              (o.customerName || "").toLowerCase().includes(query) ||
+              (o.summary || "").toLowerCase().includes(query) ||
+              (o.status || "").toLowerCase().includes(query) ||
+              (o.feedbackComment || "").toLowerCase().includes(query)
+            );
+          })
+        : allHistory;
+
+      const box = document.getElementById("portalOrderHistoryList");
+      if (!box) return;
+
+      if (!items.length) {
+        box.innerHTML = `<div class="portal-empty-box"><p class="muted-text small">No orders in history match your filter.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = items
+        .slice(0, 40)
+        .map((o) => {
+          const st = o.status || "New";
+          const payLabel = o.payment ? o.payment : "UPI/Cash";
+          const phoneLabel = o.customerPhone ? ` &bull; ${o.customerPhone}` : "";
+          const updatedTag = o.updatedAt ? ` &bull; Updated ${o.updatedAt}` : "";
+          return `
+            <div class="order-pill">
+              <div class="portal-row-top">
+                <strong>${o.id} &bull; ${o.flat} (${o.customerName || "Resident"})</strong>
+                <span class="cat-pill">${st}</span>
+              </div>
+              <div class="small muted-text">${o.date}${updatedTag} &bull; ${o.mode} &bull; ${payLabel}${phoneLabel}</div>
+              <div class="portal-order-items" style="line-height:1.45;">${formatSummaryForDisplay(o.summary)}<br /><strong>Total: &#8377;${o.total}</strong></div>
+              ${renderStaffRatingBadge(o)}
+              <div class="portal-order-foot">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="sendPortalWhatsApp('${o.id}')">Notify on WhatsApp</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.deleteRequest = function (reqId) {
+      const updated = getRequests().filter((r) => r.id !== reqId);
+      localStorage.setItem("dusMinuteRequests", JSON.stringify(updated));
+      renderPortalRequests();
+    };
+
+    document.getElementById("clearRequestsBtn").addEventListener("click", () => {
+      localStorage.setItem("dusMinuteRequests", "[]");
+      renderPortalRequests();
+    });
+
+    function renderPortalRequests() {
+      const reqs = getRequests();
+      const ratedOrders = getOrderHistory().filter((o) => Number(o.rating || 0) >= 1);
+      const box = document.getElementById("portalRequestsList");
+      if (!reqs.length && !ratedOrders.length) {
+        box.innerHTML = `<div class="portal-empty-box"><p class="muted-text small">No custom resident requests or order ratings yet.</p></div>`;
+        return;
+      }
+
+      const reviewsHtml = ratedOrders
+        .slice(0, 10)
+        .map((o) => {
+          const r = Number(o.rating);
+          return `
+            <div class="order-pill">
+              <div class="portal-row-top">
+                <strong>Order ${o.id} Review</strong>
+                <span style="color:#f59e0b;font-weight:700;">${renderStarsText(r)} (${r}/5)</span>
+              </div>
+              ${o.feedbackComment ? `<div class="small" style="margin:0.25rem 0;">&ldquo;${escapeHtml(o.feedbackComment)}&rdquo;</div>` : ""}
+              <div class="small muted-text">By ${escapeHtml(o.customerName || "Resident")} (${escapeHtml(o.flat)}) &bull; ${escapeHtml(o.ratedAt || o.date)}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const requestsHtml = reqs
+        .map(
+          (r) => `
+          <div class="order-pill">
+            <div class="portal-row-top">
+              <strong>${escapeHtml(r.item)}</strong>
+              <button type="button" class="btn btn-outline btn-xs" onclick="deleteRequest('${r.id}')">Clear</button>
+            </div>
+            ${r.notes ? `<div class="small" style="margin:0.25rem 0;">Notes: ${escapeHtml(r.notes)}</div>` : ""}
+            <div class="small muted-text">Requested by ${escapeHtml(r.name)} (${escapeHtml(r.flat || "Ahad Euphoria")}) &bull; ${escapeHtml(r.date)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      box.innerHTML = reviewsHtml + requestsHtml;
+    }
+
+    window.editPortalProduct = function (id) {
+      const item = getCatalog().find((p) => p.id === id);
+      if (!item) return;
+      document.getElementById("editProductId").value = item.id;
+      document.getElementById("pName").value = item.name;
+      document.getElementById("pUnit").value = item.unit;
+      document.getElementById("pCat").value = PORTAL_CATS[item.category] ? item.category : "kitchen-stationery";
+      document.getElementById("pImage").value = item.image || "";
+      document.getElementById("pPrice").value = item.price;
+      document.getElementById("pMrp").value = item.mrp;
+      document.getElementById("pDesc").value = item.desc;
+      document.getElementById("pInStock").checked = item.inStock !== false;
+      document.getElementById("productFormHeading").textContent = "Edit Product";
+      document.getElementById("saveProductBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("portalProductForm").scrollIntoView({ behavior: "smooth" });
+    };
+
+    function resetProductForm() {
+      document.getElementById("portalProductForm").reset();
+      document.getElementById("editProductId").value = "";
+      document.getElementById("pInStock").checked = true;
+      document.getElementById("productFormHeading").textContent = "Add New Product";
+      document.getElementById("saveProductBtn").textContent = "Add Product to Store";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
+
+    document.getElementById("portalProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editProductId").value;
+      const cat = document.getElementById("pCat").value;
+      const payload = {
+        id: editId || "p-" + Date.now(),
+        name: document.getElementById("pName").value.trim(),
+        unit: document.getElementById("pUnit").value.trim(),
+        category: cat,
+        categoryLabel: PORTAL_CATS[cat] || "Kitchen & Stationery",
+        image: document.getElementById("pImage").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        mrp: Number(document.getElementById("pMrp").value),
+        desc: document.getElementById("pDesc").value.trim(),
+        inStock: document.getElementById("pInStock").checked
+      };
+
+      const catalog = getCatalog();
+      const updated = editId
+        ? catalog.map((p) => (p.id === editId ? payload : p))
+        : [payload, ...catalog];
+      localStorage.setItem("dusMinuteCatalog", JSON.stringify(updated));
+      resetProductForm();
+      renderPortalCatalog();
+    });
+
+    window.togglePortalStock = function (id) {
+      const next = getCatalog().map((p) => (p.id === id ? { ...p, inStock: p.inStock === false } : p));
+      localStorage.setItem("dusMinuteCatalog", JSON.stringify(next));
+      renderPortalCatalog();
+    };
+
+    window.removePortalProduct = function (id) {
+      const next = getCatalog().filter((p) => p.id !== id);
+      localStorage.setItem("dusMinuteCatalog", JSON.stringify(next));
+      renderPortalCatalog();
+    };
+
+    document.getElementById("portalCategoryFilter")?.addEventListener("change", renderPortalCatalog);
+    document.getElementById("portalStockFilter")?.addEventListener("change", renderPortalCatalog);
+    document.getElementById("portalCatalogSearch")?.addEventListener("input", renderPortalCatalog);
+    document.getElementById("resetCatalogFiltersBtn")?.addEventListener("click", () => {
+      document.getElementById("portalCategoryFilter").value = "all";
+      document.getElementById("portalStockFilter").value = "all";
+      document.getElementById("portalCatalogSearch").value = "";
+      renderPortalCatalog();
+    });
+
+    function renderPortalCatalog() {
+      const selectedCat = document.getElementById("portalCategoryFilter")?.value || "all";
+      const selectedStock = document.getElementById("portalStockFilter")?.value || "all";
+      const query = (document.getElementById("portalCatalogSearch")?.value || "").trim().toLowerCase();
+      const allItems = getCatalog();
+      document.getElementById("portalCatalogCount").textContent = allItems.length;
+
+      const items = allItems.filter((p) => {
+        const matchesCat = selectedCat === "all" || p.category === selectedCat;
+        const inStock = p.inStock !== false;
+        const matchesStock =
+          selectedStock === "all" ||
+          (selectedStock === "in" && inStock) ||
+          (selectedStock === "out" && !inStock);
+        const matchesQuery =
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          (p.categoryLabel || "").toLowerCase().includes(query) ||
+          (p.subCategory || "").toLowerCase().includes(query) ||
+          (p.brand || "").toLowerCase().includes(query) ||
+          (p.code || "").toLowerCase().includes(query) ||
+          (p.unit || "").toLowerCase().includes(query);
+        return matchesCat && matchesStock && matchesQuery;
+      });
+
+      document.getElementById("portalCatalogFilteredCount").textContent = items.length;
+
+      const container = document.getElementById("portalCatalogList");
+      if (!items.length) {
+        container.innerHTML = `<div class="portal-empty-box"><p class="muted-text small">No products match your selected category or search filter.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((p) => {
+          const inStock = p.inStock !== false;
+          return `
+            <div class="portal-catalog-item">
+              <div class="portal-catalog-meta">
+                <div class="portal-catalog-title-row">
+                  <strong>${escapeHtml(p.name)}</strong>
+                  <span class="${inStock ? "stock-tag" : "stock-tag-out"}">${inStock ? "In Stock" : "Out of Stock"}</span>
+                </div>
+                <span class="small muted-text">${escapeHtml(p.categoryLabel || "Essentials")} &bull; ${escapeHtml(p.unit)} &bull; &#8377;${p.price}</span>
+              </div>
+              <div class="portal-catalog-actions">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="togglePortalStock('${p.id}')">${inStock ? "Mark Out" : "Mark In"}</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="editPortalProduct('${p.id}')">Edit</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="removePortalProduct('${p.id}')">Remove</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function handleOrderSyncEvent() {
+      if (dashboard.classList.contains("hidden")) return;
+      renderPortalOrders();
+      renderPortalOrderHistory();
+      renderPortalRequests();
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "dusMinuteOrders" || e.key === "dusMinuteOrderHistory") {
+        handleOrderSyncEvent();
+      }
+      if (e.key === "dusMinuteRequests") renderPortalRequests();
+      if (e.key === "dusMinuteCatalog") renderPortalCatalog();
+    });
+
+    window.addEventListener("dusMinuteOrdersUpdated", handleOrderSyncEvent);
+  </script>
+</body>
+</html>

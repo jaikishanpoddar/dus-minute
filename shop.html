@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shop dairy, fresh produce, snacks, pantry staples, and household care at Dus Minute in Ahad Euphoria." />
+  <title>Shop Essentials | Dus Minute — Ahad Euphoria</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-strip">
+    <div class="container strip-inner">
+      <span id="storeStatusBadge" class="status-pill">Checking store hours...</span>
+      <span>Free doorstep delivery in Ahad Euphoria on orders &#8377;99+ (&#8377;10 below &#8377;99; FREE for pickup)</span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand-name" aria-label="Dus Minute Home"><img src="logo.png" alt="STAR Dusminute" class="brand-logo" /></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html" class="active">Shop</a>
+        <a href="about.html">About &amp; FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle Dark Mode">
+          <span id="themeIcon">&#9790;</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open Shopping Cart">
+          <span>Cart</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Ahad Euphoria Live Store Catalog</span>
+      <h1>Shop Daily Essentials</h1>
+      <p>Search by product name, filter by category, or sort by price and add items to your cart.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="catalog-controls">
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search milk, bread, eggs, coconut water, dal, soap..."
+            aria-label="Search products"
+          />
+        </div>
+        <div class="sort-box">
+          <label for="sortSelect" class="sr-only">Sort products</label>
+          <select id="sortSelect">
+            <option value="featured">Sort: Popular First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="categoryFilters" role="group" aria-label="Product Categories">
+        <button class="filter-btn active" data-category="all">All Essentials</button>
+        <button class="filter-btn" data-category="dairy-bakery">Dairy &amp; Bakery</button>
+        <button class="filter-btn" data-category="fruits-veg">Fruits &amp; Vegetables</button>
+        <button class="filter-btn" data-category="staples">Atta, Rice &amp; Dal</button>
+        <button class="filter-btn" data-category="oils-masalas">Oils, Ghee &amp; Spices</button>
+        <button class="filter-btn" data-category="snacks-biscuits">Snacks &amp; Biscuits</button>
+        <button class="filter-btn" data-category="chocolates-sweets">Chocolates &amp; Sweets</button>
+        <button class="filter-btn" data-category="beverages">Beverages &amp; Juices</button>
+        <button class="filter-btn" data-category="instant-food">Breakfast &amp; Instant Food</button>
+        <button class="filter-btn" data-category="ice-cream">Ice Cream &amp; Frozen</button>
+        <button class="filter-btn" data-category="personal-care">Personal &amp; Baby Care</button>
+        <button class="filter-btn" data-category="home-care">Home &amp; Cleaning</button>
+        <button class="filter-btn" data-category="kitchen-stationery">Kitchen &amp; Stationery</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+      <p id="emptyCatalogMsg" class="empty-state hidden">
+        No matching items found. Try another keyword or submit an item request below.
+      </p>
+    </div>
+  </section>
+
+  <section id="request-section" class="section section-alt">
+    <div class="container narrow-container">
+      <div class="section-header">
+        <h2>Request a Product or Restock</h2>
+        <p>Don't see a brand or item you need? Tell us and we'll look into stocking it for Ahad Euphoria.</p>
+      </div>
+      <form id="customRequestForm" class="card form-stack">
+        <label for="reqName">Your Name, Wing (1–12) &amp; Flat No.</label>
+        <input type="text" id="reqName" placeholder="e.g., Arjun, Wing 5, Flat 503 or W12-1201" required />
+
+        <label for="reqItem">Item Name &amp; Quantity</label>
+        <input type="text" id="reqItem" placeholder="e.g., Greek Yogurt 400g, Basmati Rice 1kg" required />
+
+        <label for="reqNotes">Brand / Timing Notes (Optional)</label>
+        <textarea id="reqNotes" rows="3" placeholder="Any preferred brand or notes..."></textarea>
+
+        <button type="submit" class="btn btn-primary">Submit Item Request</button>
+        <p id="reqFeedback" class="feedback-text" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>Dus Minute</strong> &mdash; Ahad Euphoria Community Market</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About &amp; FAQ</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

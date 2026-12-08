@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dus Minute — Ahad Euphoria apartment convenience market delivering daily essentials to your flat in 10 minutes." />
+  <title>Dus Minute | Ahad Euphoria Essentials in 10 Minutes</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-strip">
+    <div class="container strip-inner">
+      <span id="storeStatusBadge" class="status-pill">Checking store hours...</span>
+      <span>Free doorstep delivery inside Ahad Euphoria on orders above &#8377;99</span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand-name" aria-label="Dus Minute Home"><img src="logo.png" alt="STAR Dusminute" class="brand-logo" /></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About &amp; FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle Dark Mode">
+          <span id="themeIcon">&#9790;</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open Shopping Cart">
+          <span>Cart</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Ahad Euphoria Community Market</span>
+        <h1>Everyday Essentials at Your Flat in 10 Minutes.</h1>
+        <p>
+          Skip traffic, gate queues, and long grocery runs. <strong>Dus Minute</strong> stocks fresh
+          dairy, morning bread, produce, snacks, pantry staples, and household care right inside
+          <strong>Ahad Euphoria</strong> (Wings 1–12).
+        </p>
+        <div class="hero-cta">
+          <a href="shop.html" class="btn btn-primary">Browse Full Catalog</a>
+          <a href="shop.html#request-section" class="btn btn-outline">Request an Item</a>
+        </div>
+        <div class="trust-row">
+          <div><strong>10 Mins</strong><span>Avg. Flat Delivery</span></div>
+          <div><strong>6:30 AM – 10:00 PM</strong><span>Open Daily</span></div>
+          <div><strong>UPI / Cash</strong><span>Pay on Delivery</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <h2>Store Quick Info</h2>
+        <div class="highlight-item">
+          <span class="hi-tag">Daily Restock</span>
+          <p><strong>Milk, Bread, Curd &amp; Produce</strong> refreshed every morning by 6:30 AM.</p>
+        </div>
+        <div class="highlight-item">
+          <span class="hi-tag">Doorstep or Pickup</span>
+          <p>Direct delivery to your wing &amp; flat at Ahad Euphoria or instant counter pickup.</p>
+        </div>
+        <div class="highlight-item">
+          <span class="hi-tag">One-Tap Checkout</span>
+          <p>Build your basket and send your order directly via WhatsApp or confirm on site.</p>
+        </div>
+        <a href="shop.html" class="btn btn-secondary full-width">Shop Essentials Now &rarr;</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Popular Ahad Euphoria Picks</h2>
+        <p>Quickly add high-demand daily items or visit the full catalog for filters and search.</p>
+      </div>
+      <div class="product-grid" id="featuredGrid"></div>
+      <div class="center-cta">
+        <a href="shop.html" class="btn btn-primary">View All 3,598 Essentials &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>How Dus Minute Works</h2>
+        <p>Designed for busy Ahad Euphoria residents who need everyday items without leaving the apartment.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card">
+          <h3>1. Pick Your Essentials</h3>
+          <p>Browse categories or search by item name and add quantities to your basket.</p>
+        </article>
+        <article class="card">
+          <h3>2. Choose Drop or Pickup</h3>
+          <p>Enter your wing (1–12) and flat number (e.g., 101 or 1201) for doorstep drop or counter pickup.</p>
+        </article>
+        <article class="card">
+          <h3>3. Fast 10-Min Fulfillment</h3>
+          <p>Get your order quickly and pay via UPI or cash when it reaches your door.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Neighbor Feedback at Ahad Euphoria</h2>
+        <p>Trusted by families and residents across Ahad Euphoria wings.</p>
+      </div>
+      <div class="feature-grid">
+        <blockquote class="card quote-card">
+          <p>"Saved us multiple times on hectic mornings when we needed milk and bread fast."</p>
+          <footer><strong>Priya R.</strong> &mdash; Wing 1, Flat 704</footer>
+        </blockquote>
+        <blockquote class="card quote-card">
+          <p>"Clean packaging, fair prices, and fast doorstep delivery right inside Ahad Euphoria."</p>
+          <footer><strong>Karthik M.</strong> &mdash; Wing 12, Flat 1201</footer>
+        </blockquote>
+        <blockquote class="card quote-card">
+          <p>"Love being able to check availability and request items we use regularly."</p>
+          <footer><strong>Sneha &amp; Rohan</strong> &mdash; Wing 5, Flat 1102</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>Dus Minute</strong> &mdash; Ahad Euphoria Community Market</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About &amp; FAQ</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
